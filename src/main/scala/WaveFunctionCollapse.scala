@@ -16,4 +16,6 @@ class Square(grid: WaveFunctionCollapse, location: GridPos):
   var tile: Option[String] = None
   val plausibleTiles       = collection.mutable.Buffer[String]() ++ AllTiles.allStrings
 
+  // Add new methods here - we will discuss these during lecture
+
 
