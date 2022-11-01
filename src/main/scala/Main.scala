@@ -15,30 +15,44 @@ import javax.swing.SwingUtilities
 
 object Main extends SimpleSwingApplication:
 
-  val world = WaveFunctionCollapse(10, 10)
+  // Contructs a new world
+  var world = WaveFunctionCollapse(10, 10)
 
-  def renderableElements : Vector[String] =
-    world.allElements.map(
-      square => square.tile match
-        case Some(tile) => tile
-        case None => "00000000a"
-    )
-  end renderableElements
+  // Replaces the world (used by the UI when a button is pressed)
+  def newWorld() =
+    world = WaveFunctionCollapse(10, 10)
 
+
+  // Construsts the main window
   def top = new MainFrame {
     title = "Land and sea"
+
+    // Button for restarting the algorithm and clearing the window
     val button = new Button {
       text = "New world"
     }
 
-    //get all elements you want to render in the grid, they will appear in order from left to right one row at a time
-    //this function should call another object that will draw its contents when called and will draw a new picture every time
+
+    /**
+     * Collapses a single tile and redraws the grid.
+     */
+    def update() =
+      world.collapseOne()
+      redrawGrid()
+
+    // Collapse one tile in every 0.1 seconds.
+    javax.swing.Timer(100, e => update()).start()
+
+
+    //gets all elements we want to render and places them in a grid. They will appear in order from left to right one row at a time
 
     val grid = new GridPanel(10,10) {
-      renderableElements
+      world.renderableElements
         .map(tile => new Label{icon = AllTiles.images(tile)})
         .foreach(contents += _)
     }
+
+    // places the grid and the button inside the MainFrame on top of each other
 
     contents = new BoxPanel(Orientation.Vertical) {
       contents += grid
@@ -46,17 +60,25 @@ object Main extends SimpleSwingApplication:
       border = Swing.EmptyBorder(30, 30, 10, 30)
     }
 
+    /**
+     * Redraws the while grid by rebuilding the whole interface. The approach is ineffective and is only used here to keep the example simple.
+     */
+    def redrawGrid() =
+      //clears  the grid
+      grid.contents.clear()
+      //and re-renders new elements
+      world.renderableElements
+        .map(tile => new Label{icon = AllTiles.images(tile)})
+        .foreach(grid.contents += _)
+      grid.revalidate()
+
+
     listenTo(button)
 
     reactions += {
       case ButtonClicked(b) =>
-        //clears  the grid
-        grid.contents.clear()
-        //and re-renders new elements
-        renderableElements
-          .map(tile => new Label{icon = AllTiles.images(tile)})
-          .foreach(grid.contents += _)
-        grid.revalidate()
+        Main.newWorld()
+        redrawGrid()
     }
 
   }
