@@ -1,10 +1,5 @@
 # wave-func-collapse
 
-### How to install
-
-```
-git clone git@version.aalto.fi:os1-devteam/wave-function-collapse-excercise.git
-```
 ### Files and directories
 ```
 wave-func-collapse
