@@ -9,7 +9,7 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
 
 
   /**
-    * Fixes a single element in the boundary and removes incompatible tiles. Updates neigboring tiles if they exist.
+    * Fixes a single element in the boundary and removes incompatible tiles.
     * @param placeOnBoundary index of the element on the boundary
     * @param value value to be set in the boundary
     */
