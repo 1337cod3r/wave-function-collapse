@@ -1,5 +1,8 @@
+import o1.CompassDir
 import o1.grid.GridPos
 
+import scala.collection.mutable
+import scala.util.Random
 import scala.collection.mutable.{ArrayBuffer, Buffer}
 
 class Square(grid: WaveFunctionCollapse, val location: GridPos):
@@ -14,7 +17,8 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
     * @param value value to be set in the boundary
     */
   def fix(placeOnBoundary: Int, value: Char): Unit =
-    ???
+    plausibleTiles.filterInPlace(_.toCharArray.apply(placeOnBoundary) == value)
+    boundary(placeOnBoundary) = Some(value)
   end fix
 
   /**
@@ -26,9 +30,17 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
   /**
   * Selects a random tile from all plausible tiles. Updates neighboring tiles if necessary.
   */
+
   def collapse(): Unit =
-    ???
-  end collapse
+    val random = Random.shuffle(plausibleTiles)
+    this.tile = Some(random.head)
+    if random.nonEmpty then
+      random.head.filter(s => s == '1' || s == '0').foldLeft(0)((prev, curr) => {
+        this.boundary(prev) = Some(curr)
+        //grid.neighbors(location, false).foreach(this.propagateChange(
+        this.propagateChange(prev, curr)
+        prev + 1
+      })
 
   /**
    * Propagates the change in this square's boundary to boundaries and plausible tiles of neighboring squares.
@@ -36,7 +48,11 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
    * @param fixedValue the value to be set in the boundary
    */
   def propagateChange(boundaryIndex: Int, fixedValue: Char): Unit =
-    ???
+    neighborBoundaries.filter(_.mine == boundaryIndex)
+        .foreach(neighbors => this.grid.safeElementAt(this.location.neighbor(neighbors.dir))
+            .map(_.fix(neighbors.theirs, fixedValue)))
   end propagateChange
+
+  override def toString = s"square\n$location\n$boundary\n$plausibleTiles\n----------"
 
 end Square

@@ -47,6 +47,9 @@ trait Grid[Element: ClassTag](val width: Int, val height: Int):
     require(this.contains(location), s"Attempted to access a non-existent location $location of a ${width}-by-${height} grid.")
     this.contents(location.x)(location.y)
 
+  def safeElementAt(location: GridPos): Option[Element] =
+    this.contents.lift(location.x).flatMap(_.lift(location.y))
+
 
   /** Modifies the grid by replacing the existing element at the given location with the new element.
     * @param location    a location on the grid (which must be within range or this method will fail with an error)
@@ -112,6 +115,7 @@ trait Grid[Element: ClassTag](val width: Int, val height: Int):
       val candidates = if includeDiagonals then Vector(cardinal, cardinal.neighbor(dir.clockwise)) else Vector(cardinal)
       candidates.flatMap(this.possibleElementAt)
     CompassDir.Clockwise.flatMap(neighborsOfLoc)
+  
 
 
   /** Returns a collection of all the locations on the grid. */
