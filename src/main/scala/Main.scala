@@ -49,7 +49,9 @@ object Main extends SimpleSwingApplication:
 
     // Collapse one tile in every 0.1 seconds.
     javax.swing.Timer(0, e => update()).start()
-    javax.swing.Timer(20, e => move()).start()
+    val timer = javax.swing.Timer(1, e => move())
+    timer.setInitialDelay(3000)
+    timer.start()
 
     //gets all elements we want to render and places them in a grid. They will appear in order from left to right one row at a time
 
@@ -124,8 +126,8 @@ object Main extends SimpleSwingApplication:
     def move() =
       character.peer.setBounds(count, world.playerY, 64, 64)
       if count < 64 then
-        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 2, window.peer.getViewport.getViewPosition.y))
-        count += 2
+        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 1, window.peer.getViewport.getViewPosition.y))
+        count += 1
       else
         world.slide(CompassDir.West)
         world.clearBorder(CompassDir.East)
