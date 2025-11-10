@@ -61,7 +61,7 @@ object Main extends SimpleSwingApplication:
 
     var characterPostion = Pos(0,0)
     val character = new GridPanel(1,1) {
-    contents += new Label{icon = AllTiles.images("pixil-frame-0")}
+    contents += new Label{icon = AllTiles.images("auto")}
     opaque = false
     }
 
