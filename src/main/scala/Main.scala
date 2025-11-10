@@ -48,8 +48,8 @@ object Main extends SimpleSwingApplication:
       redrawGrid(world.collapseOne())
 
     // Collapse one tile in every 0.1 seconds.
-    javax.swing.Timer(1, e => update()).start()
-    javax.swing.Timer(50, e => move()).start()
+    javax.swing.Timer(0, e => update()).start()
+    javax.swing.Timer(20, e => move()).start()
 
     //gets all elements we want to render and places them in a grid. They will appear in order from left to right one row at a time
 
