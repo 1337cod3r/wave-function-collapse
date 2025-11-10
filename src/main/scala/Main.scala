@@ -15,11 +15,13 @@ import javax.swing.{AbstractAction, ImageIcon, JComponent, JLayeredPane, KeyStro
  * Art is by https://hellchains.itch.io/water-cliff-tileset
  */
 
+class Dir(var direction: CompassDir, var changed: Boolean)
+
 object Main extends SimpleSwingApplication:
 
   //BECAUSE IMAGES ARE 64X64 ITS 640*10!!!
-  val gridSizeX = 11
-  val gridSizeY = 10
+  val gridSizeX = 12
+  val gridSizeY = 12
   val boundariesX = 64 * gridSizeX
   val boundariesY = 64 * gridSizeY
   // Contructs a new world
@@ -32,11 +34,11 @@ object Main extends SimpleSwingApplication:
 
   // Construsts the main window
   def top = new MainFrame {
-    title = "Land and sea"
+    title = "Hiljainen Pikku Kaupunki"
 
     // Button for restarting the algorithm and clearing the window
     val button = new Button {
-      text = "New world"
+      text = "Uus maiilma"
     }
 
 
@@ -44,12 +46,13 @@ object Main extends SimpleSwingApplication:
     /**
      * Collapses a single tile and redraws the grid.
      */
+    val dir = Dir(CompassDir.East, false)
     def update() =
       redrawGrid(world.collapseOne())
 
     // Collapse one tile in every 0.1 seconds.
     javax.swing.Timer(0, e => update()).start()
-    val timer = javax.swing.Timer(1, e => move())
+    val timer = javax.swing.Timer(1, e => move(dir))
     timer.setInitialDelay(3000)
     timer.start()
 
@@ -61,11 +64,6 @@ object Main extends SimpleSwingApplication:
         .foreach(contents += _)
     }
 
-    var characterPostion = Pos(0,0)
-    val character = new GridPanel(1,1) {
-    contents += new Label{icon = AllTiles.images("pixil-frame-0")}
-    opaque = false
-    }
 
 
 
@@ -73,19 +71,17 @@ object Main extends SimpleSwingApplication:
     val layered = new Component {
       preferredSize = new Dimension(boundariesX, boundariesY)
       override lazy val peer: JLayeredPane = JLayeredPane()
-      peer.add(character.peer)
       peer.add(grid.peer)
       //peer.moveToFront(character.peer)
-      character.peer.setBounds(0, 64 + world.playerY, 64, 64)
       grid.peer.setBounds(0, 0, boundariesX, boundariesY)
     }
-    val window = new ScrollPane(layered) {
+    val window = new ScrollPane(grid) {
         horizontalScrollBarPolicy = ScrollPane.BarPolicy.Never
         verticalScrollBarPolicy = ScrollPane.BarPolicy.Never
-        preferredSize = new Dimension(576, 512)
+        preferredSize = new Dimension(640, 640)
         maximumSize = preferredSize
         minimumSize = preferredSize
-        this.peer.getViewport.setViewPosition(java.awt.Point(0,64))
+        this.peer.getViewport.setViewPosition(java.awt.Point(64,64))
     }
 
     val mainPanel = new BoxPanel(Orientation.Vertical) {
@@ -104,53 +100,84 @@ object Main extends SimpleSwingApplication:
         grid.contents(idx) =  new Label{
         icon = AllTiles.images(world.renderableElements(idx))
           }})
-      character.contents(0) = new Label{icon = AllTiles.images("pixil-frame-0")}
-      character.revalidate()
       grid.revalidate()
 
 
-    val im = layered.peer.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-    val am = layered.peer.getActionMap
+    val im = grid.peer.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+    val am = grid.peer.getActionMap
 
-      am.put("w", new AbstractAction {
+    var longitudeCount = 0
+    var latitudeCount = 0
+
+    def move(dir: Dir) =
+      if dir.changed then
+        //window.peer.getViewport.setViewPosition(new Point(64, 64))
+        //count = 0
+        dir.changed = false
+      dir.direction match {
+        case CompassDir.East => {
+          if longitudeCount < 64 then
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 1, window.peer.getViewport.getViewPosition.y))
+            longitudeCount += 1
+          else
+            world.slide(CompassDir.West)
+            world.clearBorder(CompassDir.East)
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x - 64, window.peer.getViewport.getViewPosition.y))
+            world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+            longitudeCount = 0
+        }
+        case CompassDir.North => {
+          if latitudeCount > -64 then
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x, window.peer.getViewport.getViewPosition.y - 1))
+            latitudeCount -= 1
+          else
+            world.slide(CompassDir.South)
+            world.clearBorder(CompassDir.North)
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x, window.peer.getViewport.getViewPosition.y + 64))
+            world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+            latitudeCount = 0
+        }
+        case CompassDir.West => {
+          if longitudeCount > -64 then
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x - 1, window.peer.getViewport.getViewPosition.y))
+            longitudeCount -= 1
+          else
+            world.slide(CompassDir.East)
+            world.clearBorder(CompassDir.West)
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 64, window.peer.getViewport.getViewPosition.y))
+            world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+            longitudeCount = 0
+        }
+        case CompassDir.South => {
+          if latitudeCount < 64 then
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x, window.peer.getViewport.getViewPosition.y + 1))
+            latitudeCount += 1
+          else
+            world.slide(CompassDir.North)
+            world.clearBorder(CompassDir.South)
+            window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x, window.peer.getViewport.getViewPosition.y - 64))
+            world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+            latitudeCount = 0
+        }
+      }
+
+
+
+      am.put("d", new AbstractAction {
         override def actionPerformed(e: awt.event.ActionEvent): Unit =
-          world.playerY = math.max(64, world.playerY - 2)
-          println(world.playerY)
-          characterPostion.setY(world.playerY.toDouble)
-          character.peer.setBounds(window.peer.getViewport.getViewPosition.x, world.playerY, 64, 64)
+          dir.direction = dir.direction.clockwise
+          dir.changed = true
           world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
       })
-      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_W, 0), "w")
-    var count = 0
+      im.put(KeyStroke.getKeyStroke(KeyEvent.VK_D, 0), "d")
 
-    def move() =
-      character.peer.setBounds(count, world.playerY, 64, 64)
-      if count < 64 then
-        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 1, window.peer.getViewport.getViewPosition.y))
-        count += 1
-      else
-        world.slide(CompassDir.West)
-        world.clearBorder(CompassDir.East)
-        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x - 64, window.peer.getViewport.getViewPosition.y))
-        world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
-        count = 0
-
-
-
-
-    am.put("s", new AbstractAction {
+    am.put("a", new AbstractAction {
       override def actionPerformed(e: awt.event.ActionEvent): Unit =
-        world.playerY = math.min(64 * 8, world.playerY + 2)
-        println(world.playerY)
-        characterPostion.setY(world.playerY.toDouble)
-        character.peer.setBounds(window.peer.getViewport.getViewPosition.x, world.playerY, 64, 64)
+        dir.direction = dir.direction.counterClockwise
+        dir.changed = true
         world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
-        /*characterPostion = characterPostion.add(0, 5)
-        characterPostion = characterPostion.clampX(0, boundariesX)
-        characterPostion = characterPostion.clampY(0, boundariesY)
-        character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)*/
     })
-    im.put(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0), "s")
+    im.put(KeyStroke.getKeyStroke(KeyEvent.VK_A, 0), "a")
 
 
     listenTo(mainPanel.keys)

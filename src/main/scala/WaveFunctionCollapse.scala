@@ -46,11 +46,11 @@ class WaveFunctionCollapse(width: Int, height: Int) extends Grid[Square](width, 
     dir match {
         case CompassDir.West => this.getPositions.head.foreach(pos => {
             this.update(pos, Square(this, pos))
-            this.safeElementAt(pos.neighbor(East)).foreach(_.updateNeighbors(CompassDir.East))
+            this.safeElementAt(pos.neighbor(East)).foreach(_.updateNeighbors(CompassDir.West))
         })
         case CompassDir.South => this.getPositions.transpose.last.foreach(pos => {
             this.update(pos, Square(this, pos))
-            this.safeElementAt(pos.neighbor(North)).foreach(_.updateNeighbors(CompassDir.East))
+            this.safeElementAt(pos.neighbor(North)).foreach(_.updateNeighbors(CompassDir.South))
         })
         case CompassDir.East => this.getPositions.last.foreach(pos => {
             this.update(pos, Square(this, pos))
@@ -58,7 +58,7 @@ class WaveFunctionCollapse(width: Int, height: Int) extends Grid[Square](width, 
         })
         case CompassDir.North => this.getPositions.transpose.head.foreach(pos => {
             this.update(pos, Square(this, pos))
-            this.safeElementAt(pos.neighbor(South)).foreach(_.updateNeighbors(CompassDir.East))
+            this.safeElementAt(pos.neighbor(South)).foreach(_.updateNeighbors(CompassDir.North))
         })
     }
 
