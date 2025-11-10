@@ -40,6 +40,8 @@ trait Grid[Element: ClassTag](val width: Int, val height: Int):
     require(elems.sizeIs == this.size, s"The number of elements returned by initialElements (${elems.size}) did not equal width times height (${this.size}).")
     elems.toArray.grouped(this.width).toArray.transpose
 
+  def getContents = this.contents
+
 
   /** Returns the element at the given pair of coordinates. (This does the same as `apply`.)
     * @param location  a location on the grid (which must be within range or this method will fail with an error) */
@@ -49,6 +51,9 @@ trait Grid[Element: ClassTag](val width: Int, val height: Int):
 
   def safeElementAt(location: GridPos): Option[Element] =
     this.contents.lift(location.x).flatMap(_.lift(location.y))
+
+  def gridPosFlattened(location: GridPos): Int =
+    location.y * (this.width) + location.x
 
 
   /** Modifies the grid by replacing the existing element at the given location with the new element.
@@ -134,6 +139,8 @@ trait Grid[Element: ClassTag](val width: Int, val height: Int):
     val temporary = this(location1)
     this(location1) = this(location2)
     this(location2) = temporary
+
+  override def toString = s"Grid of size $width x $height\n ${this.allPositions.map(s => s"(${s.x},${s.y})").mkString(" ")}"
 
 end Grid
 

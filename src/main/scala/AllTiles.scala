@@ -11,9 +11,9 @@ import javax.swing.ImageIcon
 object AllTiles extends App:
 
   private def readScaledImage(filename: String) =
-    ImageIcon(ImageIO.read(File("./Tiles/" + filename)).getScaledInstance(64, 64, Image.SCALE_DEFAULT))
+    ImageIcon(ImageIO.read(File("./traffic/" + filename)).getScaledInstance(64, 64, Image.SCALE_DEFAULT))
 
-  private val filenames    = File("./Tiles").list
+  private val filenames    = File("./traffic").list
 
   def stripEnding(s: String) = s.takeWhile(_ != '.')
 

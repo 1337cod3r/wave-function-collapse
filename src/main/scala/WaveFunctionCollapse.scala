@@ -16,21 +16,59 @@ class WaveFunctionCollapse(width: Int, height: Int) extends Grid[Square](width, 
     val allLocations = (0 until this.size).map( n => GridPos(n % this.width, n / this.width) )
     allLocations.map( loc => Square(this, loc) )
 
+  def getPositions = this.getContents.map(_.map(_.location))
+
+  override def swap(location1: GridPos, location2: GridPos): Unit =
+      val temp = this(location1)
+      this(location1) = this(location2)
+      this(location2) = temp
+      this(location1).location = location1
+      this(location2).location = location2
+
+  def slide(dir: CompassDir) =
+    dir match {
+        case CompassDir.North => this.getPositions.transpose.flatten.foreach(p => this.safeElementAt(p.neighbor(dir)).foreach(w => this.swap(w.location, p)))
+        case CompassDir.East => this.allPositions.reverse.foreach(p => this.safeElementAt(p.neighbor(dir)).foreach(w => this.swap(w.location, p)))
+        case CompassDir.South => this.getPositions.transpose.flatten.reverse.foreach(p => this.safeElementAt(p.neighbor(dir)).foreach(w => this.swap(w.location, p)))
+        case CompassDir.West => this.allPositions.foreach(p => this.safeElementAt(p.neighbor(dir)).foreach(w => this.swap(w.location, p)))
+    }
+
+  def clearBorder(dir: CompassDir) =
+    dir match {
+        case CompassDir.West => this.getPositions.head.foreach(pos => {
+            this.update(pos, Square(this, pos))
+            this.safeElementAt(pos.neighbor(East)).foreach(_.updateNeighbors(CompassDir.East))
+        })
+        case CompassDir.South => this.getPositions.transpose.last.foreach(pos => {
+            this.update(pos, Square(this, pos))
+            this.safeElementAt(pos.neighbor(North)).foreach(_.updateNeighbors(CompassDir.East))
+        })
+        case CompassDir.East => this.getPositions.last.foreach(pos => {
+            this.update(pos, Square(this, pos))
+            this.safeElementAt(pos.neighbor(West)).foreach(_.updateNeighbors(CompassDir.East))
+        })
+        case CompassDir.North => this.getPositions.transpose.head.foreach(pos => {
+            this.update(pos, Square(this, pos))
+            this.safeElementAt(pos.neighbor(South)).foreach(_.updateNeighbors(CompassDir.East))
+        })
+    }
+
   /**
    * Selects the square with the smallest entropy and collapses it.
    */
-  def collapseOne() =
+  def collapseOne(): Option[Int] =
     val best  = this.allElements
       .filter(_.tile.isEmpty)
       .minByOption(_.entropy)
 
-    best.foreach(_.collapse())
+
+    best.map(_.collapse()).map(s => this.gridPosFlattened(s.location))
 
   /**
    * Returns a String representation of the map for rendering purposes.
    * @return a vector of strings representing the state of the grid
    */
-  def renderableElements : Vector[String] =
+  def renderableElements: Vector[String] =
     this.allElements.map(
       square => square.tile match
         case Some(tile) => tile

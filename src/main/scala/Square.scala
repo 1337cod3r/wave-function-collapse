@@ -5,7 +5,7 @@ import scala.collection.mutable
 import scala.util.Random
 import scala.collection.mutable.{ArrayBuffer, Buffer}
 
-class Square(grid: WaveFunctionCollapse, val location: GridPos):
+class Square(grid: WaveFunctionCollapse, var location: GridPos):
   var tile: Option[String] = None
   val boundary       = Buffer.fill[Option[Char]](8)(None)
   val plausibleTiles = ArrayBuffer[String]() ++ AllTiles.allStrings
@@ -21,6 +21,8 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
     boundary(placeOnBoundary) = Some(value)
   end fix
 
+  def locationInGridFlattened = this.grid.gridPosFlattened(this.location)
+
   /**
    * Calculates the entropy of the tile, that is - the number of plausible tiles.
    * @return the number of plausible tiles
@@ -31,16 +33,18 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
   * Selects a random tile from all plausible tiles. Updates neighboring tiles if necessary.
   */
 
-  def collapse(): Unit =
+  def collapse(): Square =
     val random = Random.shuffle(plausibleTiles)
-    this.tile = Some(random.head)
     if random.nonEmpty then
+      this.tile = Some(random.head)
       random.head.filter(s => s == '1' || s == '0').foldLeft(0)((prev, curr) => {
         this.boundary(prev) = Some(curr)
         //grid.neighbors(location, false).foreach(this.propagateChange(
         this.propagateChange(prev, curr)
         prev + 1
       })
+    this
+
 
   /**
    * Propagates the change in this square's boundary to boundaries and plausible tiles of neighboring squares.
@@ -49,9 +53,23 @@ class Square(grid: WaveFunctionCollapse, val location: GridPos):
    */
   def propagateChange(boundaryIndex: Int, fixedValue: Char): Unit =
     neighborBoundaries.filter(_.mine == boundaryIndex)
-        .foreach(neighbors => this.grid.safeElementAt(this.location.neighbor(neighbors.dir))
-            .map(_.fix(neighbors.theirs, fixedValue)))
+        .foreach(neighbors => this.grid.safeElementAt(this.location.neighbor(neighbors.dir)).map(
+          _.fix(neighbors.theirs, fixedValue)
+        ))
   end propagateChange
+
+  def updateNeighbors(dir: CompassDir): Unit =
+    val boundaryIndeces = dir match {
+      case CompassDir.North => Vector(0, 1, 2)
+      case CompassDir.East => Vector(2, 3, 4)
+      case CompassDir.South => Vector(4, 5, 6)
+      case CompassDir.West => Vector(6 ,7 , 0)
+    }
+
+    boundaryIndeces.foreach(boundaryIndex => neighborBoundaries.filter(_.mine == boundaryIndex)
+        .foreach(neighbors => this.grid.safeElementAt(this.location.neighbor(neighbors.dir)).map(
+          _.fix(neighbors.theirs, this.tile.map(_.apply(boundaryIndex)).getOrElse('1'))
+        )))
 
   override def toString = s"square\n$location\n$boundary\n$plausibleTiles\n----------"
 
