@@ -14,12 +14,9 @@ import scala.collection.mutable.ArrayBuffer
  * @param height height of the world
  */
 class WaveFunctionCollapse(width: Int, height: Int) extends Grid[Square](width, height):
-  //joo siis rehellisesti niin tää koko player toiminta perustuu vaaan maagisiin numeroihin
-  //ja en oikeen jaksanut tehdä kaunista koodia niin tää on vähän spagettia :(
     
-  var playerY = 64
-
-  // Creates the elements of the map - used internally
+    
+    
 
   def initialElements =
     val allLocations = (0 until this.size).map( n => GridPos(n % this.width, n / this.width) )

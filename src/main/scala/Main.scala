@@ -9,13 +9,22 @@ import java.awt.{AlphaComposite, BasicStroke, Color, Image}
 import java.io.File
 import javax.imageio.ImageIO
 import javax.swing.{AbstractAction, ImageIcon, JComponent, JLayeredPane, KeyStroke, SwingUtilities}
+
+
+class Dir(var direction: CompassDir, var changed: Boolean)
 /**
  * A swing application that uses wave function collapse to randomly generate landmasses and water
  *
  * Art is by https://hellchains.itch.io/water-cliff-tileset
+ * 
+ * 
+ * Tosiaan niin tää toimii sillee et se generoi äärettömän kartan siihen suuntan joka on valittu.
+ * Suuntaa pystyy vaihtaa käyttämällä a ja d näppäimiä. KOSKA ei piirretty joka ikistä mahdollista 
+ * jalkakäytävä tilea niin joskus on mahdollista että ohjelma bugii koska se generoi puoleksi semmosen
+ * kartan joka vaatisi semmosta ruutua jota ei olla tehty. Se tapahtuu suht harvoin ja pelkästään
+ * jos niitä jalkakäytävä kulma ja reuna osia tulee peräkkäin tietyllä tavalla
  */
 
-class Dir(var direction: CompassDir, var changed: Boolean)
 
 object Main extends SimpleSwingApplication:
 
