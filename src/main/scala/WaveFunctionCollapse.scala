@@ -1,8 +1,12 @@
+import o1.Pos
+
 import scala.util.Random
 import scala.collection.mutable.Buffer
 import o1.grid.*
-import o1.grid.CompassDir.{North, West, South, East}
+import o1.grid.CompassDir.{East, North, South, West}
+
 import scala.collection.mutable.ArrayBuffer
+
 
 /**
  * Map of the world - randomly generated with the wave function collapse algorithm.
@@ -10,8 +14,13 @@ import scala.collection.mutable.ArrayBuffer
  * @param height height of the world
  */
 class WaveFunctionCollapse(width: Int, height: Int) extends Grid[Square](width, height):
+  //joo siis rehellisesti niin tää koko player toiminta perustuu vaaan maagisiin numeroihin
+  //ja en oikeen jaksanut tehdä kaunista koodia niin tää on vähän spagettia :(
+    
+  var playerY = 64
 
   // Creates the elements of the map - used internally
+
   def initialElements =
     val allLocations = (0 until this.size).map( n => GridPos(n % this.width, n / this.width) )
     allLocations.map( loc => Square(this, loc) )

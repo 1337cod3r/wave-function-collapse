@@ -19,7 +19,7 @@ object Main extends SimpleSwingApplication:
 
   //BECAUSE IMAGES ARE 64X64 ITS 640*10!!!
   val gridSizeX = 11
-  val gridSizeY = 8
+  val gridSizeY = 10
   val boundariesX = 64 * gridSizeX
   val boundariesY = 64 * gridSizeY
   // Contructs a new world
@@ -49,7 +49,7 @@ object Main extends SimpleSwingApplication:
 
     // Collapse one tile in every 0.1 seconds.
     javax.swing.Timer(1, e => update()).start()
-
+    javax.swing.Timer(50, e => move()).start()
 
     //gets all elements we want to render and places them in a grid. They will appear in order from left to right one row at a time
 
@@ -74,7 +74,7 @@ object Main extends SimpleSwingApplication:
       peer.add(character.peer)
       peer.add(grid.peer)
       //peer.moveToFront(character.peer)
-      character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)
+      character.peer.setBounds(0, 64 + world.playerY, 64, 64)
       grid.peer.setBounds(0, 0, boundariesX, boundariesY)
     }
     val window = new ScrollPane(layered) {
@@ -112,50 +112,44 @@ object Main extends SimpleSwingApplication:
 
       am.put("w", new AbstractAction {
         override def actionPerformed(e: awt.event.ActionEvent): Unit =
-          characterPostion = characterPostion.add(0, -5)
-          characterPostion = characterPostion.clampX(0, boundariesX)
-          characterPostion = characterPostion.clampY(0, boundariesY)
-          character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)
-          world.slide(CompassDir.West)
+          world.playerY = math.max(64, world.playerY - 2)
+          println(world.playerY)
+          characterPostion.setY(world.playerY.toDouble)
+          character.peer.setBounds(window.peer.getViewport.getViewPosition.x, world.playerY, 64, 64)
           world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
       })
       im.put(KeyStroke.getKeyStroke(KeyEvent.VK_W, 0), "w")
     var count = 0
-    am.put("d", new AbstractAction {
-      override def actionPerformed(e: awt.event.ActionEvent): Unit =
-        characterPostion = characterPostion.add(5, 0)
-        characterPostion = characterPostion.clampX(0, boundariesX)
-        characterPostion = characterPostion.clampY(0, boundariesY)
-        character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)
-        if count < 60 then
-          window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 2, window.peer.getViewport.getViewPosition.y))
-          count += 2
-        else
-          window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x - 64, window.peer.getViewport.getViewPosition.y))
-          world.slide(CompassDir.West)
-          world.clearBorder(CompassDir.East)
-          world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
-          count = 0
-    })
-    im.put(KeyStroke.getKeyStroke(KeyEvent.VK_D, 0), "d")
+
+    def move() =
+      character.peer.setBounds(count, world.playerY, 64, 64)
+      if count < 64 then
+        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x + 2, window.peer.getViewport.getViewPosition.y))
+        count += 2
+      else
+        world.slide(CompassDir.West)
+        world.clearBorder(CompassDir.East)
+        window.peer.getViewport.setViewPosition(new Point(window.peer.getViewport.getViewPosition.x - 64, window.peer.getViewport.getViewPosition.y))
+        world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+        count = 0
+
+
+
 
     am.put("s", new AbstractAction {
       override def actionPerformed(e: awt.event.ActionEvent): Unit =
-        characterPostion = characterPostion.add(0, 5)
+        world.playerY = math.min(64 * 8, world.playerY + 2)
+        println(world.playerY)
+        characterPostion.setY(world.playerY.toDouble)
+        character.peer.setBounds(window.peer.getViewport.getViewPosition.x, world.playerY, 64, 64)
+        world.allPositions.indices.foreach(i => redrawGrid(Some(i)))
+        /*characterPostion = characterPostion.add(0, 5)
         characterPostion = characterPostion.clampX(0, boundariesX)
         characterPostion = characterPostion.clampY(0, boundariesY)
-        character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)
+        character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)*/
     })
     im.put(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0), "s")
 
-    am.put("a", new AbstractAction {
-      override def actionPerformed(e: awt.event.ActionEvent): Unit =
-        characterPostion = characterPostion.add(-5, 0)
-        characterPostion = characterPostion.clampX(0, boundariesX)
-        characterPostion = characterPostion.clampY(0, boundariesY)
-        character.peer.setBounds(characterPostion.x.toInt, characterPostion.y.toInt, 64, 64)
-    })
-    im.put(KeyStroke.getKeyStroke(KeyEvent.VK_A, 0), "a")
 
     listenTo(mainPanel.keys)
     mainPanel.requestFocus()

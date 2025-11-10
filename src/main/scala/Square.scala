@@ -36,7 +36,6 @@ class Square(grid: WaveFunctionCollapse, var location: GridPos):
   def collapse(): Square =
     val random = Random.shuffle(plausibleTiles)
     if random.nonEmpty then
-      println(this.plausibleTiles)
       this.tile = Some(random.head)
       random.head.filter(s => s == '1' || s == '0' || s == '2').foldLeft(0)((prev, curr) => {
         this.boundary(prev) = Some(curr)
